@@ -1269,6 +1269,8 @@ public virtual inherited sharing class SOQL implements Queryable {
             throw new QueryException('Id field cannot be used in toIdsOf(). Use toIds() instead.');
         }
 
+        this.executor.throwIfStripInaccessible('toIdsOf()');
+
         // https://salesforce.stackexchange.com/questions/393308/get-a-list-of-one-column-from-a-soql-result
         this.builder.fields.clearAllFields(); // other fields not needed
         this.with(fieldToExtract, 'Id');
@@ -1313,6 +1315,8 @@ public virtual inherited sharing class SOQL implements Queryable {
             throw new QueryException('Id field cannot be used in toValuesOf(). Use toIds() instead.');
         }
 
+        this.executor.throwIfStripInaccessible('toValuesOf()');
+
         // https://salesforce.stackexchange.com/questions/393308/get-a-list-of-one-column-from-a-soql-result
         this.builder.fields.clearAllFields(); // other fields not needed
         this.with(fieldToExtract, 'Id');
@@ -1341,6 +1345,7 @@ public virtual inherited sharing class SOQL implements Queryable {
 
     @NamespaceAccessible
     public List<AggregateResult> toAggregated() {
+        this.executor.throwIfStripInaccessible('toAggregated()');
         return this.toList();
     }
 
@@ -1350,6 +1355,7 @@ public virtual inherited sharing class SOQL implements Queryable {
 
     @NamespaceAccessible
     public List<AggregateResultProxy> toAggregatedProxy() {
+        this.executor.throwIfStripInaccessible('toAggregatedProxy()');
         return this.executor.toAggregatedProxy();
     }
 
@@ -3538,6 +3544,12 @@ public virtual inherited sharing class SOQL implements Queryable {
 
         public void stripInaccessible(AccessType type) {
             this.accessType = type;
+        }
+
+        public void throwIfStripInaccessible(String methodName) {
+            if (this.accessType != null) {
+                throw new QueryException('stripInaccessible() cannot be used with ' + methodName + '. Security.stripInaccessible() does not support AggregateResult records.');
+            }
         }
 
         public void accessMode(AccessLevel accessMode) {

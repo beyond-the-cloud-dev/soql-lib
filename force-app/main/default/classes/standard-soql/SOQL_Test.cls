@@ -4625,6 +4625,108 @@ private class SOQL_Test {
     }
 
     @IsTest
+    static void stripInaccessibleToIdsOf() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Account.SObjectType).systemMode().stripInaccessible().toIdsOf(Account.ParentId);
+        } catch (QueryException e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.areEqual(
+            'stripInaccessible() cannot be used with toIdsOf(). Security.stripInaccessible() does not support AggregateResult records.',
+            queryException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void stripInaccessibleToIdsOfWithMocking() {
+        // Setup
+        SOQL.mock('mockingQuery').thenReturn(new List<Account>{ new Account(ParentId = SOQL.IdGenerator.get(Account.SObjectType)) });
+
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Account.SObjectType).mockId('mockingQuery').systemMode().stripInaccessible().toIdsOf(Account.ParentId);
+        } catch (QueryException e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.areEqual(
+            'stripInaccessible() cannot be used with toIdsOf(). Security.stripInaccessible() does not support AggregateResult records.',
+            queryException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void stripInaccessibleToValuesOf() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Account.SObjectType).systemMode().stripInaccessible().toValuesOf(Account.Industry);
+        } catch (QueryException e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.areEqual(
+            'stripInaccessible() cannot be used with toValuesOf(). Security.stripInaccessible() does not support AggregateResult records.',
+            queryException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void stripInaccessibleToAggregated() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Account.SObjectType).with(Account.Industry).groupBy(Account.Industry).systemMode().stripInaccessible().toAggregated();
+        } catch (QueryException e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.areEqual(
+            'stripInaccessible() cannot be used with toAggregated(). Security.stripInaccessible() does not support AggregateResult records.',
+            queryException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void stripInaccessibleToAggregatedProxy() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Account.SObjectType).with(Account.Industry).groupBy(Account.Industry).systemMode().stripInaccessible().toAggregatedProxy();
+        } catch (QueryException e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.areEqual(
+            'stripInaccessible() cannot be used with toAggregatedProxy(). Security.stripInaccessible() does not support AggregateResult records.',
+            queryException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
+    }
+
+    @IsTest
     static void toValuesOfRelationshipFieldWhenRelatedRecordNotExist() {
         // Test
         Set<String> accountNames = SOQL.of(Account.SObjectType).whereAre(SOQL.Filter.with(Account.Industry).equal('IT')).toValuesOf('Parent', Account.Industry);

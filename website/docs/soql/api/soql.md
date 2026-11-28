@@ -2078,6 +2078,8 @@ SOQL.of(Account.SObjectType)
 
 Read more about `stripInaccessible` in [advanced](../advanced/fls.md#strip-inaccessible).
 
+`Security.stripInaccessible()` doesn't support `AggregateResult` records, so `toIdsOf()`, `toValuesOf()`, `toAggregated()` and `toAggregatedProxy()` throw a `QueryException` when `stripInaccessible()` is set.
+
 **Signature**
 
 ```apex
