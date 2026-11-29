@@ -2608,7 +2608,17 @@ public virtual inherited sharing class SOQL implements Queryable {
         public Filter setMultipicklistFilter(String operator, Iterable<String> iterable, String separator) {
             // Bind expressions can't be used with other clauses, such as INCLUDES, EXCLUDES
             this.skipBinding = true;
-            return this.set(operator, '(\'' + String.join(iterable, separator) + '\')');
+            return this.set(operator, '(\'' + String.join(this.escapeValues(iterable), separator) + '\')');
+        }
+
+        private List<String> escapeValues(Iterable<String> values) {
+            List<String> escapedValues = new List<String>();
+
+            for (String value : values) {
+                escapedValues.add(String.escapeSingleQuotes(value ?? ''));
+            }
+
+            return escapedValues;
         }
 
         private Filter set(String comparator, Object value) {

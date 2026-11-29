@@ -1777,6 +1777,30 @@ private class SOQL_Full_Test {
     }
 
     @IsTest
+    static void filterIncludesSomeWithSingleQuote() {
+        // Setup
+        List<String> ratings = new List<String>{ 'Hot\') OR Name != (\'', 'Warm' };
+
+        // Test
+        String soql = SOQL.of(Account.SObjectType).with(Account.Id).whereAre(SOQL.Filter.with(Account.Rating).includesSome(ratings)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Account WHERE Rating INCLUDES (\'Hot\\\') OR Name != (\\\'\', \'Warm\')', soql, 'The single quotes in the values should be escaped.');
+    }
+
+    @IsTest
+    static void filterIncludesSomeWithBackslash() {
+        // Setup
+        List<String> ratings = new List<String>{ 'Hot\\', 'Warm' };
+
+        // Test
+        String soql = SOQL.of(Account.SObjectType).with(Account.Id).whereAre(SOQL.Filter.with(Account.Rating).includesSome(ratings)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Account WHERE Rating INCLUDES (\'Hot\\\\\', \'Warm\')', soql, 'The backslashes in the values should be escaped.');
+    }
+
+    @IsTest
     static void filterIsNull() {
         // Test
         SOQL.Queryable builder = SOQL.of(Account.SObjectType).whereAre(SOQL.Filter.with(Account.Name).isNull());
