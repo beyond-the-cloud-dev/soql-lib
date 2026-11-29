@@ -2452,6 +2452,44 @@ private class SOQL_Full_Test {
     }
 
     @IsTest
+    static void toMapWithAnyConditionMatching() {
+        // Setup
+        SOQL.Queryable builder = SOQL.of(Account.SObjectType)
+            .whereAre(SOQL.Filter.with(Account.Name).equal('Test 1'))
+            .whereAre(SOQL.Filter.with(Account.Name).equal('Test 2'))
+            .anyConditionMatching();
+
+        // Test
+        builder.toMap(Account.Name);
+
+        // Verify
+        Assert.areEqual(
+            'SELECT Name FROM Account WHERE Name != :v1 AND (Name = :v2 OR Name = :v3)',
+            builder.toString(),
+            'The key condition should not be OR-ed with the other conditions.'
+        );
+    }
+
+    @IsTest
+    static void toIdMapByWithConditionLogic() {
+        // Setup
+        SOQL.Queryable builder = SOQL.of(Account.SObjectType)
+            .whereAre(SOQL.Filter.with(Account.Name).equal('Test 1'))
+            .whereAre(SOQL.Filter.with(Account.Name).equal('Test 2'))
+            .conditionLogic('1 OR 2');
+
+        // Test
+        builder.toIdMapBy(Account.ParentId);
+
+        // Verify
+        Assert.areEqual(
+            'SELECT ParentId FROM Account WHERE ParentId != :v1 AND (Name = :v2 OR Name = :v3)',
+            builder.toString(),
+            'The key condition should not be dropped by the condition logic.'
+        );
+    }
+
+    @IsTest
     static void nestedFiltersGroup() {
         // Test
         SOQL.Queryable builder = SOQL.of(Account.SObjectType)

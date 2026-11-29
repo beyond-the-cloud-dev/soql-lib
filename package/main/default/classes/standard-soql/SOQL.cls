@@ -1215,44 +1215,44 @@ global virtual inherited sharing class SOQL implements Queryable {
 
     global Map<Id, SObject> toIdMapBy(SObjectField field) {
         this.with(field);
-        this.whereAre(Filter.with(field).isNotNull());
+        this.builder.conditions.addMasterCondition(Filter.with(field).isNotNull());
         return this.converter.transform(this.executor.toList()).toIdMapBy(field);
     }
 
     global Map<Id, SObject> toIdMapBy(String relationshipName, SObjectField targetKeyField) {
         this.with(relationshipName + '.' + targetKeyField.toString());
-        this.whereAre(Filter.with(relationshipName, targetKeyField).isNotNull());
+        this.builder.conditions.addMasterCondition(Filter.with(relationshipName, targetKeyField).isNotNull());
         return this.converter.transform(this.executor.toList()).toIdMapBy(relationshipName, targetKeyField);
     }
 
     global Map<Id, List<SObject>> toAggregatedIdMapBy(SObjectField keyField) {
         this.with(keyField);
-        this.whereAre(Filter.with(keyField).isNotNull());
+        this.builder.conditions.addMasterCondition(Filter.with(keyField).isNotNull());
         return this.converter.transform(this.executor.toList()).toAggregatedIdMapBy(keyField);
     }
 
     global Map<Id, List<SObject>> toAggregatedIdMapBy(String relationshipName, SObjectField targetKeyField) {
         this.with(relationshipName + '.' + targetKeyField.toString());
-        this.whereAre(Filter.with(relationshipName, targetKeyField).isNotNull());
+        this.builder.conditions.addMasterCondition(Filter.with(relationshipName, targetKeyField).isNotNull());
         return this.converter.transform(this.executor.toList()).toAggregatedIdMapBy(relationshipName, targetKeyField);
     }
 
     global Map<String, SObject> toMap(SObjectField keyField) {
         this.with(keyField);
-        this.whereAre(Filter.with(keyField).isNotNull());
+        this.builder.conditions.addMasterCondition(Filter.with(keyField).isNotNull());
         return this.converter.transform(this.executor.toList()).toMap(keyField);
     }
 
     global Map<String, SObject> toMap(String relationshipName, SObjectField targetKeyField) {
         this.with(relationshipName + '.' + targetKeyField.toString());
-        this.whereAre(Filter.with(relationshipName, targetKeyField).isNotNull());
+        this.builder.conditions.addMasterCondition(Filter.with(relationshipName, targetKeyField).isNotNull());
         return this.converter.transform(this.executor.toList()).toMap(relationshipName, targetKeyField);
     }
 
     global Map<String, String> toMap(SObjectField keyField, SObjectField valueField) {
         this.builder.fields.clearAllFields(); // other fields not needed
         this.with(keyField, valueField);
-        this.whereAre(Filter.with(keyField).isNotNull());
+        this.builder.conditions.addMasterCondition(Filter.with(keyField).isNotNull());
         return this.converter.transform(this.executor.toList()).toMap(keyField, valueField);
     }
 
@@ -1260,26 +1260,26 @@ global virtual inherited sharing class SOQL implements Queryable {
         this.builder.fields.clearAllFields(); // other fields not needed
         this.with(keyField);
         this.with(relationshipName + '.' + targetKeyField.toString());
-        this.whereAre(Filter.with(keyField).isNotNull());
+        this.builder.conditions.addMasterCondition(Filter.with(keyField).isNotNull());
         return this.converter.transform(this.executor.toList()).toMap(keyField, relationshipName, targetKeyField);
     }
 
     global Map<String, List<SObject>> toAggregatedMap(SObjectField keyField) {
         this.with(keyField);
-        this.whereAre(Filter.with(keyField).isNotNull());
+        this.builder.conditions.addMasterCondition(Filter.with(keyField).isNotNull());
         return this.converter.transform(this.executor.toList()).toAggregatedMap(keyField);
     }
 
     global Map<String, List<SObject>> toAggregatedMap(String relationshipName, SObjectField targetKeyField) {
         this.with(relationshipName + '.' + targetKeyField.toString());
-        this.whereAre(Filter.with(relationshipName, targetKeyField).isNotNull());
+        this.builder.conditions.addMasterCondition(Filter.with(relationshipName, targetKeyField).isNotNull());
         return this.converter.transform(this.executor.toList()).toAggregatedMap(relationshipName, targetKeyField);
     }
 
     global Map<String, List<String>> toAggregatedMap(SObjectField keyField, SObjectField valueField) {
         this.builder.fields.clearAllFields(); // other fields not needed
         this.with(keyField, valueField);
-        this.whereAre(Filter.with(keyField).isNotNull());
+        this.builder.conditions.addMasterCondition(Filter.with(keyField).isNotNull());
         return this.converter.transform(this.executor.toList()).toAggregatedMap(keyField, valueField);
     }
 
@@ -1287,7 +1287,7 @@ global virtual inherited sharing class SOQL implements Queryable {
         this.builder.fields.clearAllFields(); // other fields not needed
         this.with(keyField);
         this.with(relationshipName + '.' + targetKeyField.toString());
-        this.whereAre(Filter.with(keyField).isNotNull());
+        this.builder.conditions.addMasterCondition(Filter.with(keyField).isNotNull());
         return this.converter.transform(this.executor.toList()).toAggregatedMap(keyField, relationshipName, targetKeyField);
     }
 
