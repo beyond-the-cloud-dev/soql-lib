@@ -3,13 +3,13 @@ slug: '/installation'
 sidebar_position: 20
 ---
 
+# Installation
+
 <!--
  sf package version create --package "SOQL Lib" --target-dev-hub beyondthecloud-prod --installation-key-bypass --wait 30 --code-coverage
 
  sf package version promote --package "SOQL Lib@6.14.0"  --target-dev-hub beyondthecloud-prod
 -->
-
-# Installation
 
 ## Install via Unlocked Package
 
