@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Beyond The Cloud Sp. z o.o. (BeyondTheCloud.Dev)
  * Licensed under the MIT License (https://github.com/beyond-the-cloud-dev/soql-lib/blob/main/LICENSE)
  *
- * v6.14.0
+ * v6.15.0
  *
  * PMD False Positives:
  * - CyclomaticComplexity: It is a library and we tried to put everything into ONE test class
@@ -1786,6 +1786,30 @@ private class SOQL_Test {
     }
 
     @IsTest
+    static void filterIncludesSomeWithSingleQuote() {
+        // Setup
+        List<String> ratings = new List<String>{ 'Hot\') OR Name != (\'', 'Warm' };
+
+        // Test
+        String soql = SOQL.of(Account.SObjectType).with(Account.Id).whereAre(SOQL.Filter.with(Account.Rating).includesSome(ratings)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Account WHERE Rating INCLUDES (\'Hot\\\') OR Name != (\\\'\', \'Warm\')', soql, 'The single quotes in the values should be escaped.');
+    }
+
+    @IsTest
+    static void filterIncludesSomeWithBackslash() {
+        // Setup
+        List<String> ratings = new List<String>{ 'Hot\\', 'Warm' };
+
+        // Test
+        String soql = SOQL.of(Account.SObjectType).with(Account.Id).whereAre(SOQL.Filter.with(Account.Rating).includesSome(ratings)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Account WHERE Rating INCLUDES (\'Hot\\\\\', \'Warm\')', soql, 'The backslashes in the values should be escaped.');
+    }
+
+    @IsTest
     static void filterIsNull() {
         // Test
         SOQL.Queryable builder = SOQL.of(Account.SObjectType).whereAre(SOQL.Filter.with(Account.Name).isNull());
@@ -2458,6 +2482,44 @@ private class SOQL_Test {
         Map<String, Object> binding = builder.binding();
         Assert.areEqual('Test', binding.get('v1'), 'The binding variable should match the expected value.');
         Assert.areEqual('Krakow', binding.get('v2'), 'The binding variable should match the expected value.');
+    }
+
+    @IsTest
+    static void toMapWithAnyConditionMatching() {
+        // Setup
+        SOQL.Queryable builder = SOQL.of(Account.SObjectType)
+            .whereAre(SOQL.Filter.with(Account.Name).equal('Test 1'))
+            .whereAre(SOQL.Filter.with(Account.Name).equal('Test 2'))
+            .anyConditionMatching();
+
+        // Test
+        builder.toMap(Account.Name);
+
+        // Verify
+        Assert.areEqual(
+            'SELECT Name FROM Account WHERE Name != :v1 AND (Name = :v2 OR Name = :v3)',
+            builder.toString(),
+            'The key condition should not be OR-ed with the other conditions.'
+        );
+    }
+
+    @IsTest
+    static void toIdMapByWithConditionLogic() {
+        // Setup
+        SOQL.Queryable builder = SOQL.of(Account.SObjectType)
+            .whereAre(SOQL.Filter.with(Account.Name).equal('Test 1'))
+            .whereAre(SOQL.Filter.with(Account.Name).equal('Test 2'))
+            .conditionLogic('1 OR 2');
+
+        // Test
+        builder.toIdMapBy(Account.ParentId);
+
+        // Verify
+        Assert.areEqual(
+            'SELECT ParentId FROM Account WHERE ParentId != :v1 AND (Name = :v2 OR Name = :v3)',
+            builder.toString(),
+            'The key condition should not be dropped by the condition logic.'
+        );
     }
 
     @IsTest
@@ -4622,6 +4684,108 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual('Id field cannot be used in toValuesOf(). Use toIds() instead.', queryException.getMessage(), 'The exception message should match the expected one.');
+    }
+
+    @IsTest
+    static void stripInaccessibleToIdsOf() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Account.SObjectType).systemMode().stripInaccessible().toIdsOf(Account.ParentId);
+        } catch (QueryException e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.areEqual(
+            'stripInaccessible() cannot be used with toIdsOf(). Security.stripInaccessible() does not support AggregateResult records.',
+            queryException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void stripInaccessibleToIdsOfWithMocking() {
+        // Setup
+        SOQL.mock('mockingQuery').thenReturn(new List<Account>{ new Account(ParentId = SOQL.IdGenerator.get(Account.SObjectType)) });
+
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Account.SObjectType).mockId('mockingQuery').systemMode().stripInaccessible().toIdsOf(Account.ParentId);
+        } catch (QueryException e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.areEqual(
+            'stripInaccessible() cannot be used with toIdsOf(). Security.stripInaccessible() does not support AggregateResult records.',
+            queryException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void stripInaccessibleToValuesOf() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Account.SObjectType).systemMode().stripInaccessible().toValuesOf(Account.Industry);
+        } catch (QueryException e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.areEqual(
+            'stripInaccessible() cannot be used with toValuesOf(). Security.stripInaccessible() does not support AggregateResult records.',
+            queryException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void stripInaccessibleToAggregated() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Account.SObjectType).with(Account.Industry).groupBy(Account.Industry).systemMode().stripInaccessible().toAggregated();
+        } catch (QueryException e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.areEqual(
+            'stripInaccessible() cannot be used with toAggregated(). Security.stripInaccessible() does not support AggregateResult records.',
+            queryException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void stripInaccessibleToAggregatedProxy() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Account.SObjectType).with(Account.Industry).groupBy(Account.Industry).systemMode().stripInaccessible().toAggregatedProxy();
+        } catch (QueryException e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.areEqual(
+            'stripInaccessible() cannot be used with toAggregatedProxy(). Security.stripInaccessible() does not support AggregateResult records.',
+            queryException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
     }
 
     @IsTest
