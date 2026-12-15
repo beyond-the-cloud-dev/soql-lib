@@ -1,5 +1,6 @@
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
+import AiSkillExample from '../components/AiSkillExample';
 
 export default function Home() {
     return (
@@ -20,6 +21,7 @@ export default function Home() {
                     </div>
                 </div>
             </div>
+            <AiSkillExample />
             <Features />
         </Layout>
     )
