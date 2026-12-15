@@ -114,6 +114,16 @@ public with sharing class SOQL_ProfileCache extends SOQLCache implements SOQLCac
        src="https://raw.githubusercontent.com/afawcett/githubsfdeploy/master/deploy.png">
 </a>
 
+## AI Skills
+
+Skills that teach AI coding agents (Claude Code, Cursor, Codex, GitHub Copilot) how to build queries, create selectors and mock query results in tests:
+
+```bash
+npx skills add beyond-the-cloud-dev/soql-lib
+```
+
+The files are in [`skills`](./skills). Read more in the [documentation](https://soql.beyondthecloud.dev/ai-skills).
+
 ## Documentation
 
 Visit the [documentation](https://soql.beyondthecloud.dev) to view the full documentation.
