@@ -1,0 +1,98 @@
+.sending {
+  border-color: #0284c7 !important;
+}
+
+.panel {
+  --talk: #4b5563;
+}
+
+[data-theme='dark'] .panel {
+  --talk: #d1d5db;
+}
+
+.talk {
+  color: var(--talk);
+}
+
+/* The reasoning and the code keep their space, so nothing moves while it plays */
+.reason {
+  background: linear-gradient(var(--talk), var(--talk)) no-repeat 0 0 / 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.done .reason {
+  background: none;
+  color: inherit;
+}
+
+.empty .reason,
+.sendingStep .reason,
+.thinking .reason {
+  background-size: 0% 100%;
+}
+
+.reasoning .reason {
+  transition: background-size 1100ms linear;
+}
+
+.empty .fades,
+.sendingStep .fades {
+  opacity: 0;
+}
+
+.thinking .fades {
+  transition: opacity 250ms ease-out;
+}
+
+.pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+.code pre {
+  height: 100%;
+  border: 0;
+}
+
+.code pre code {
+  clip-path: inset(0 0 0 0);
+}
+
+.empty .code pre code,
+.sendingStep .code pre code,
+.thinking .code pre code,
+.reasoning .code pre code {
+  clip-path: inset(0 0 100% 0);
+}
+
+.writing .code pre code {
+  transition: clip-path calc(var(--lines) * 90ms) steps(var(--lines), end);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin,
+  .pulse {
+    animation: none;
+  }
+}
