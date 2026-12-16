@@ -1,22 +1,20 @@
 ---
 slug: '/ai-skills'
 sidebar_position: 30
-description: Free skills that teach AI coding agents how to build queries, create selectors and mock query results in tests with SOQL Lib.
+description: A free skill that teaches AI coding agents how to build queries, create selectors and mock query results in tests with SOQL Lib.
 ---
 
 # AI Skills
 
-Skills are short guides for AI coding agents, such as Claude Code, Cursor, Codex and GitHub Copilot. These skills tell your agent how to build queries, create selectors and mock query results in tests.
+Skills are short guides for AI coding agents, such as Claude Code, Cursor, Codex and GitHub Copilot. This skill tells your agent how to build queries, create selectors and mock query results in tests.
 
-They are free and open source (MIT), like the library.
+It is free and open source (MIT), like the library.
 
 | Skill | What it helps with |
 | --- | --- |
-| `soql-lib-query-builder` | Writing and reviewing queries |
-| `soql-lib-selector` | Creating selector classes |
-| `soql-lib-testing` | Mocking query results in unit tests |
+| `soql-lib` | Writing and reviewing queries, creating selector classes and mocking query results in unit tests |
 
-[See the files on GitHub](https://github.com/beyond-the-cloud-dev/soql-lib/tree/main/skills)
+[See the files on GitHub](https://github.com/beyond-the-cloud-dev/soql-lib/tree/main/skills/soql-lib)
 
 ## Install
 
@@ -28,9 +26,9 @@ npx skills add beyond-the-cloud-dev/soql-lib
 
 The installer asks which agent you use and copies the files to the right folder.
 
-You can also copy the folders from `skills` by hand: to `.claude/skills` for Claude Code, or to `.agents/skills` for Cursor, Codex and GitHub Copilot.
+You can also copy the `skills/soql-lib` folder by hand: to `.claude/skills` for Claude Code, or to `.agents/skills` for Cursor, Codex and GitHub Copilot.
 
-The skills do not install SOQL Lib itself. For that, see [Installation](/installation).
+The skill does not install SOQL Lib itself. For that, see [Installation](/installation).
 
 ## Try it
 
@@ -38,7 +36,7 @@ Ask your agent for something like this:
 
 > Add a selector for Opportunity with a filter for open deals, and a test that mocks it.
 
-The agent picks the right skill on its own. You don't need to name it.
+The agent loads the skill on its own. You don't need to name it.
 
 ## Update
 

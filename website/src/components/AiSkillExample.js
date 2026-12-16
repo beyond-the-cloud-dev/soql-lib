@@ -39,7 +39,7 @@ const PANELS = {
     },
     after: {
         title: 'With the SOQL Lib skill',
-        skill: 'soql-lib-query-builder',
+        skill: 'soql-lib',
         thought: 'The filter is optional. SOQL Lib can skip it with ignoreWhen.',
         code: AFTER
     }
@@ -214,7 +214,7 @@ export default function AiSkillExample() {
                         Your AI agent can write SOQL Lib code
                     </h2>
                     <p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto mb-0">
-                        Add the free skills, and Claude Code, Cursor, Codex or GitHub Copilot knows the library.
+                        Add the free skill, and Claude Code, Cursor, Codex or GitHub Copilot knows the library.
                     </p>
                 </div>
 

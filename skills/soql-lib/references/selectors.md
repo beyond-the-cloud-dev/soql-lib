@@ -1,8 +1,3 @@
----
-name: soql-lib-selector
-description: SOQL Lib selector classes (SOQL_Account-style classes that extend SOQL and implement SOQL.Selector). Use when creating a selector for an SObject, adding or reviewing selector filter methods, deciding whether a query belongs in a selector or inline, or calling a selector from a service, controller, batch or trigger handler, in a project that contains SOQL.cls. Not for SOQLCache cached selectors.
----
-
 # SOQL Lib: Selectors
 
 A selector holds the shared setup for one SObject: default fields, security mode and mock id. It also holds a few reusable filters. Conditions that only one piece of business logic needs stay inline, chained onto `SOQL_<Object>.query()` where they are used.
@@ -86,11 +81,11 @@ public static List<Opportunity> getOpenOpportunities(Id accountId) {
 - Call selector methods first. Inherited methods (`with`, `whereAre`, `byId`, `orderBy`, `setLimit`, ...) return `SOQL.Queryable`, which has no selector methods.
 - User mode is SOQL Lib's default, so call `.userMode()` only to switch a selector that set `.systemMode()` back to the running user's access: `SOQL_Opportunity.query().isOpen().userMode().toList()`. Don't add `.withSharing()` next to it, because user mode always enforces sharing.
 - A selector built from the template bypasses CRUD, FLS and sharing. Entry points that return data to a user (`@AuraEnabled`, REST resources, Visualforce controllers) should call `.userMode()` on it. To drop unreadable fields instead of failing, stay in system mode and call `.withSharing().stripInaccessible()`.
-- End with the result method that returns the shape you need, for example `SOQL_Contact.query().byIds(contactIds).toIdsOf(Contact.AccountId)` or `(Map<Id, List<Contact>>) SOQL_Contact.query().toAggregatedIdMapBy(Contact.AccountId)`, instead of looping over `toList()`. The `soql-lib-query-builder` skill lists them all.
+- End with the result method that returns the shape you need, for example `SOQL_Contact.query().byIds(contactIds).toIdsOf(Contact.AccountId)` or `(Map<Id, List<Contact>>) SOQL_Contact.query().toAggregatedIdMapBy(Contact.AccountId)`, instead of looping over `toList()`. "Result methods" in [SKILL.md](../SKILL.md) lists them all.
 - Counts and aggregates can go through the selector. Grouping and `toInteger()` drop the default fields: `SOQL_Opportunity.query().isOpen().toInteger()`.
 - OR between selector filters: `.anyConditionMatching()`, or `.conditionLogic('1 OR 2')` for custom logic. If the query ends in `toMap(field)`, `toIdMapBy`, `toAggregatedMap` or `toAggregatedIdMapBy`, put the OR filters in a `SOQL.FilterGroup` instead, because those methods add a `<key> != null` condition that top-level OR logic breaks.
 - Batch `start()`: `return SOQL_Opportunity.query().isOpen().toQueryLocator();`. Mocks don't apply to `toQueryLocator()`, so batch tests need inserted records. In user mode, a WHERE clause combined with a field the user can't read fails with `Variable does not exist: v1`.
-- For the full builder API (filters, result methods, security table), use the `soql-lib-query-builder` skill. For tests, use `soql-lib-testing`.
+- For the full builder API (filters, result methods, security table), see [SKILL.md](../SKILL.md). For tests, read [testing.md](testing.md).
 
 ## Common mistakes
 
