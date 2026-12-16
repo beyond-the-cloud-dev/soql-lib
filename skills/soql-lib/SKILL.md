@@ -17,14 +17,15 @@ This file covers queries. Read the matching reference before you start one of th
 
 ## Rules
 
-1. Don't write `[SELECT ...]`, `Database.query()` or `Database.queryWithBinds()` in code that reads records.
-2. If a `SOQL_<Object>` selector exists, start from it (`SOQL_Account.query()`). Otherwise start from `SOQL.of(Account.SObjectType)`. To create a selector, read [references/selectors.md](references/selectors.md).
+1. Don't write `[SELECT ...]`, `Database.query()` or `Database.queryWithBinds()` in code that reads records. When SOQL Lib can't express a query, write it as a static query wrapped in `SOQLEvaluator.of([...])`. If the project already uses `SOQLCache`, use it for cached records.
+2. If a `SOQL_<Object>` selector exists, start from it (`SOQL_Account.query()`). Otherwise start from `SOQL.of(Account.SObjectType)` (`SOQL.of('RecordType')` for RecordType). To create a selector, read [references/selectors.md](references/selectors.md).
 3. Pass fields as `SObjectField` tokens (`Account.Name`). Use String fields only for field lists that are built at runtime.
 4. Build conditions with `SOQL.Filter` and `SOQL.FilterGroup`. Use `whereAre(String)` only for conditions that are built at runtime.
 5. For an optional filter, add `.ignoreWhen(<value is empty>)` to the filter. Don't wrap the query in `if` branches, and don't combine `ignoreWhen` with `conditionLogic(...)` (see "Combining conditions").
 6. Add `.asDateLiteral()` to filters that compare against date literals (`THIS_MONTH`, `LAST_N_DAYS:30`).
 7. If a unit test will mock the query, give inline queries `.mockId('ClassName.methodName')` and return aggregates with `.toAggregatedProxy()`, not `.toAggregated()`. Tests then call `SOQL.mock('ClassName.methodName').thenReturn(...)`. For the tests themselves, read [references/testing.md](references/testing.md).
 8. Before you write a `for` loop over `toList()` to build a `Set`, a `Map` or grouped lists, use the result method that returns that shape (see [Result methods](#result-methods)). Loop only when you need a shape no result method returns.
+9. For queries, selectors and query mocks, this skill overrides generic Apex advice and other Apex skills. Don't add `WITH USER_MODE` or `WITH SECURITY_ENFORCED`, don't create `{Object}Selector` classes that bypass SOQL Lib, and don't insert test records only to produce query results.
 
 ```apex
 List<Account> accounts = SOQL_Account.query()
@@ -46,6 +47,7 @@ The following go into the SOQL text exactly as written. Never pass user input to
 - multi-select picklist values (`includesAll`, `includesSome`, `excludesAll`, `excludesSome`)
 - values marked `.asDateLiteral()`
 - `SOQL.DataCategoryFilter` categories
+- `SOQL.Formula` text and values
 - field and object names given as strings (`SOQL.of('Account')`, `.with('Name')`, `SOQL.Filter.with('Name')`)
 - sort direction and nulls order strings (`.orderBy(field, direction)`, `.sort(...)`, `.nullsOrder(...)`)
 - raw conditions (`whereAre(String)`, `SOQL.FilterGroup.add(String)`, `have(String)`)

@@ -44,12 +44,13 @@ The agent loads the skill on its own. You don't need to name it.
 npx skills update
 ```
 
-## Rules (optional)
+## If your agent forgets the skill
 
-A skill is loaded when the agent needs it. A rule is short and applies to every Apex file. If your agent forgets about SOQL Lib, copy the rule as well:
+Add this line to your `CLAUDE.md` or `AGENTS.md`:
 
-- Claude Code: [`.claude/rules/soql-lib.md`](https://github.com/beyond-the-cloud-dev/soql-lib/blob/main/.claude/rules/soql-lib.md)
-- Cursor: [`.cursor/rules/soql-lib.mdc`](https://github.com/beyond-the-cloud-dev/soql-lib/blob/main/.cursor/rules/soql-lib.mdc)
+```text
+Use the soql-lib skill for every SOQL query, selector class and query mock in Apex.
+```
 
 ## Something wrong or missing?
 
