@@ -1,5 +1,6 @@
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
+import Link from '@docusaurus/Link';
 
 export default function Home() {
     return (
@@ -8,6 +9,11 @@ export default function Home() {
             description="The SOQL Lib provides functional constructs for SOQL queries in Apex.">
             <div className="relative isolate px-6 pt-14 lg:px-8">
                 <div className="text-center">
+                    <Link to="/ai-skills" className="group mb-8 inline-flex min-h-[44px] items-center gap-3 rounded-full border border-solid border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 py-1.5 pl-2 pr-4 text-left text-sm font-medium text-gray-900 dark:text-white hover:border-sky-600 dark:hover:border-sky-300 hover:text-gray-900 dark:hover:text-white hover:no-underline">
+                        <span className="flex-none rounded-full bg-sky-100 dark:bg-sky-950 px-3 py-1 font-semibold text-sky-800 dark:text-sky-300">AI</span>
+                        Skills for Claude Code, Cursor and Codex
+                        <span aria-hidden="true" className="text-sky-700 dark:text-sky-300 transition-transform group-hover:translate-x-1">→</span>
+                    </Link>
                     <Heading className="text-5xl mb-6 font-semibold tracking-tight text-balance text-gray-900 dark:text-white sm:text-7xl" as="h1">SOQL Lib</Heading>
                     <p className="text-lg mb-10 text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
                         Everything you need to build SOQL queries in Salesforce APEX.

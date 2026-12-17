@@ -80,6 +80,7 @@ const config = {
         includeOrder: ['docs/*', 'soql/**', 'cache/**', 'evaluator/**'],
         pathTransformation: { ignorePaths: ['docs'] },
         generateMarkdownFiles: true,
+        excludeImports: true,
       },
     ],
     async function tailwindPlugin(context, options) {

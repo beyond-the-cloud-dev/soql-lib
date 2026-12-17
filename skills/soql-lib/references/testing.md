@@ -1,9 +1,13 @@
----
-name: soql-lib-testing
-description: Apex unit tests for code that queries through SOQL Lib, using SOQL.mock() instead of inserted records. Use when writing or fixing @IsTest classes for services, controllers, batches or selectors that use SOQL_Account-style selectors or SOQL.of(...), when mocking query results, counts, aggregate results or query exceptions, or when a mocked SOQL Lib query returns unexpected data, in a project that contains SOQL.cls.
----
-
 # SOQL Lib: Testing with Mocks
+
+## Contents
+- Rules
+- thenReturn by result method
+- How mocks behave
+- Example
+- Test data shapes
+- Testing selector filters
+- Common mistakes
 
 `SOQL.mock(<key>).thenReturn(<data>)` makes every query with that key return the given data without touching the database. To test code that reads records, mock its queries instead of inserting the records.
 

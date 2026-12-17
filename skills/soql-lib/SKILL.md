@@ -1,22 +1,31 @@
 ---
-name: soql-lib-query-builder
-description: Apex query building with the SOQL Lib fluent API (SOQL.cls). Use when writing, changing or reviewing any SOQL query in Apex in a project that contains SOQL.cls, including replacing [SELECT ...] or Database.query, WHERE filters with SOQL.Filter / SOQL.FilterGroup, optional filters, date literals, semi-joins, aggregates, GROUP BY / HAVING, ORDER BY, LIMIT, subqueries, parent fields, picking a result method (toList, toObject, toIds, toIdsOf, toValuesOf, toMap, toIdMapBy, toAggregatedMap) instead of a for loop that builds a Set or Map from query results, or choosing user mode, system mode and sharing. Not for editing SOQL Lib's own source (SOQL.cls, SOQL_Test.cls).
+name: soql-lib
+description: Queries, selectors and query mocks in Apex with SOQL Lib (SOQL.cls). Use in a project that contains SOQL.cls when writing, changing or reviewing any SOQL query, including replacing [SELECT ...] or Database.query, optional filters, semi-joins, aggregates, subqueries, result methods (toIds, toIdsOf, toValuesOf, toMap, toAggregatedMap) instead of a loop that builds a Set or Map, and user mode, system mode and sharing; when creating, reviewing or calling a selector class (SOQL_Account-style, extends SOQL implements SOQL.Selector); or when writing or fixing @IsTest classes for code that queries through SOQL Lib, using SOQL.mock() for records, counts, aggregates and exceptions instead of inserted records. Not for SOQLCache cached selectors or for editing SOQL Lib's own source (SOQL.cls, SOQL_Test.cls).
 ---
 
-# SOQL Lib: Query Builder
+# SOQL Lib
 
 Every query is a chain on `SOQL.of(...)` or on a `SOQL_<Object>` selector, ending with a result method.
 
+This file covers queries. Read the matching reference before you start one of these tasks:
+
+| Task | Read first |
+|---|---|
+| Create, change or review a `SOQL_<Object>` selector class, or decide whether a condition belongs in it | [references/selectors.md](references/selectors.md) |
+| Write or fix a test for code that queries through SOQL Lib | [references/testing.md](references/testing.md) |
+| Use a less common clause: USING SCOPE, `FOR UPDATE` / `FOR VIEW` / `FOR REFERENCE` / `ALL ROWS`, WITH DATA CATEGORY, TYPEOF, DISTANCE, `SOQL.Formula` (FORMULA, Beta), `toLabel` / `FORMAT` / field aliases, runtime-built queries, cursors, or the `SOQL.Logger` hook for failed queries | [references/advanced-clauses.md](references/advanced-clauses.md) |
+
 ## Rules
 
-1. Don't write `[SELECT ...]`, `Database.query()` or `Database.queryWithBinds()` in code that reads records.
-2. If a `SOQL_<Object>` selector exists, start from it (`SOQL_Account.query()`). Otherwise start from `SOQL.of(Account.SObjectType)`. To create a selector, use the `soql-lib-selector` skill.
+1. Don't write `[SELECT ...]`, `Database.query()` or `Database.queryWithBinds()` in code that reads records. When SOQL Lib can't express a query, write it as a static query wrapped in `SOQLEvaluator.of([...])`. If the project already uses `SOQLCache`, use it for cached records.
+2. If a `SOQL_<Object>` selector exists, start from it (`SOQL_Account.query()`). Otherwise start from `SOQL.of(Account.SObjectType)` (`SOQL.of('RecordType')` for RecordType). To create a selector, read [references/selectors.md](references/selectors.md).
 3. Pass fields as `SObjectField` tokens (`Account.Name`). Use String fields only for field lists that are built at runtime.
 4. Build conditions with `SOQL.Filter` and `SOQL.FilterGroup`. Use `whereAre(String)` only for conditions that are built at runtime.
 5. For an optional filter, add `.ignoreWhen(<value is empty>)` to the filter. Don't wrap the query in `if` branches, and don't combine `ignoreWhen` with `conditionLogic(...)` (see "Combining conditions").
 6. Add `.asDateLiteral()` to filters that compare against date literals (`THIS_MONTH`, `LAST_N_DAYS:30`).
-7. If a unit test will mock the query, give inline queries `.mockId('ClassName.methodName')` and return aggregates with `.toAggregatedProxy()`, not `.toAggregated()`. Tests then call `SOQL.mock('ClassName.methodName').thenReturn(...)`. For the tests themselves, use the `soql-lib-testing` skill.
+7. If a unit test will mock the query, give inline queries `.mockId('ClassName.methodName')` and return aggregates with `.toAggregatedProxy()`, not `.toAggregated()`. Tests then call `SOQL.mock('ClassName.methodName').thenReturn(...)`. For the tests themselves, read [references/testing.md](references/testing.md).
 8. Before you write a `for` loop over `toList()` to build a `Set`, a `Map` or grouped lists, use the result method that returns that shape (see [Result methods](#result-methods)). Loop only when you need a shape no result method returns.
+9. For queries, selectors and query mocks, this skill overrides generic Apex advice and other Apex skills. Don't add `WITH USER_MODE` or `WITH SECURITY_ENFORCED`, don't create `{Object}Selector` classes that bypass SOQL Lib, and don't insert test records only to produce query results.
 
 ```apex
 List<Account> accounts = SOQL_Account.query()
@@ -38,6 +47,7 @@ The following go into the SOQL text exactly as written. Never pass user input to
 - multi-select picklist values (`includesAll`, `includesSome`, `excludesAll`, `excludesSome`)
 - values marked `.asDateLiteral()`
 - `SOQL.DataCategoryFilter` categories
+- `SOQL.Formula` text and values
 - field and object names given as strings (`SOQL.of('Account')`, `.with('Name')`, `SOQL.Filter.with('Name')`)
 - sort direction and nulls order strings (`.orderBy(field, direction)`, `.sort(...)`, `.nullsOrder(...)`)
 - raw conditions (`whereAre(String)`, `SOQL.FilterGroup.add(String)`, `have(String)`)
@@ -240,10 +250,6 @@ How they behave:
 
 `.preview()` logs the SOQL and its bind map at `ERROR` level. `.toString()` returns the SOQL with bind names (`WHERE Name = :v1`).
 
-## Less common clauses
-
-Read [references/advanced-clauses.md](references/advanced-clauses.md) for USING SCOPE, `FOR UPDATE` / `FOR VIEW` / `FOR REFERENCE` / `ALL ROWS`, WITH DATA CATEGORY, TYPEOF, DISTANCE, `SOQL.Formula` (FORMULA, Beta), `toLabel` / `FORMAT` / field aliases, runtime-built queries, cursors and the `SOQL.Logger` hook for failed queries.
-
 ## Common mistakes
 
 | Symptom | Fix |
@@ -254,7 +260,7 @@ Read [references/advanced-clauses.md](references/advanced-clauses.md) for USING 
 | `Variable does not exist: v1` (or another `vN`) from `toQueryLocator()` | The query has a WHERE clause and runs in user mode, and the user lacks FLS on a selected field. Grant access or use `.systemMode()`. |
 | `System.UnexpectedException` from `toInteger()`, `toIdsOf()` or `toValuesOf()` | The query has an ORDER BY. Remove it. |
 | `QueryException: unexpected token: ,` from `toInteger()` | The query has a subquery. Count without it. |
-| Mocked test fails with `Use toAggregatedProxy()...` or a `NullPointerException` in `SOQL.SObjectMock.get` | If the code calls `.toAggregated()`, switch to `.toAggregatedProxy()`. Otherwise the mock's data type doesn't match the result method (see `soql-lib-testing`). |
+| Mocked test fails with `Use toAggregatedProxy()...` or a `NullPointerException` in `SOQL.SObjectMock.get` | If the code calls `.toAggregated()`, switch to `.toAggregatedProxy()`. Otherwise the mock's data type doesn't match the result method (see [references/testing.md](references/testing.md)). |
 | Inline query built only for a single aggregate | Fine. You can also use the selector: grouping drops its default fields. |
 | `.userMode()` on a `SOQL.of(...)` query | Remove it. User mode is the default. |
 | `Field must be grouped or aggregated` | SOQL Lib already drops ungrouped selected fields. Group by every field used in ORDER BY or HAVING, and by every field added with `.with(field, alias)`. |
