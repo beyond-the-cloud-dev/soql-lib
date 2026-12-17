@@ -106,7 +106,7 @@ function useAgentRun() {
             return undefined;
         }
 
-        // Plays once, when the prompt scrolls into the upper part of the window
+        // Plays once, when the whole prompt is on the screen
         const watchScroll = () => {
             if (!box.current) {
                 return;
@@ -116,7 +116,7 @@ function useAgentRun() {
 
             if (document.documentElement.scrollHeight <= window.innerHeight + 1) {
                 finish();
-            } else if (top < window.innerHeight * 0.6) {
+            } else if (top < window.innerHeight * 0.85) {
                 run.stopWatching();
                 play();
             } else if (top < window.innerHeight && run.step === 'done') {
@@ -207,18 +207,18 @@ export default function AiSkillExample() {
     };
 
     return (
-        <section className="mt-20 px-6 lg:px-8" aria-labelledby="ai-skills">
-            <div className="mx-auto max-w-7xl">
-                <div className="text-center mb-6">
+        <section className={`${styles.section} my-10`} aria-labelledby="ai-skills">
+            <div>
+                <div className="mb-6">
                     <h2 id="ai-skills" className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl mb-4">
                         Your AI agent can write SOQL Lib code
                     </h2>
-                    <p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto mb-0">
+                    <p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mb-0">
                         Add the free skill, and Claude Code, Cursor, Codex or GitHub Copilot knows the library.
                     </p>
                 </div>
 
-                <div className="mb-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+                <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3">
                     <div className="flex min-w-0 max-w-full items-center gap-3 rounded-md bg-gray-100 dark:bg-gray-800 py-1 pl-4 pr-1">
                         <code className="min-w-0 overflow-x-auto whitespace-nowrap border-0 bg-transparent p-0 text-sm">{COMMAND}</code>
                         <button type="button" onClick={copy} aria-label="Copy the command" className="min-h-[44px] min-w-[76px] flex-none cursor-pointer rounded border-0 bg-gray-300 dark:bg-gray-700 px-4 text-sm font-semibold text-gray-900 dark:text-white">
@@ -242,7 +242,7 @@ export default function AiSkillExample() {
                     </div>
                 </div>
 
-                <div className={`grid grid-cols-1 gap-4 lg:grid-cols-2 ${step === 'sending' ? styles.sendingStep : styles[step]}`}>
+                <div className={`${styles.panels} grid grid-cols-1 gap-4 ${step === 'sending' ? styles.sendingStep : styles[step]}`}>
                     {Object.keys(PANELS).map(key => (
                         <Panel key={key} panel={PANELS[key]} lines={linesOf(key)} step={step} ready={ready[key]} />
                     ))}

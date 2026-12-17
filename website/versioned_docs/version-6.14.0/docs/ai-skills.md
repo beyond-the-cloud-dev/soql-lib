@@ -2,7 +2,10 @@
 slug: '/ai-skills'
 sidebar_position: 30
 description: A free skill that teaches AI coding agents how to build queries, create selectors and mock query results in tests with SOQL Lib.
+hide_table_of_contents: true
 ---
+
+import AiSkillExample from '@site/src/components/AiSkillExample';
 
 # AI Skills
 
@@ -10,11 +13,11 @@ Skills are short guides for AI coding agents, such as Claude Code, Cursor, Codex
 
 It is free and open source (MIT), like the library.
 
-| Skill | What it helps with |
-| --- | --- |
-| `soql-lib` | Writing and reviewing queries, creating selector classes and mocking query results in unit tests |
+| Skill | What it helps with | Source |
+| --- | --- | --- |
+| `soql-lib` | Writing and reviewing queries, creating selector classes and mocking query results in unit tests | [GitHub](https://github.com/beyond-the-cloud-dev/soql-lib/tree/main/skills/soql-lib) |
 
-[See the files on GitHub](https://github.com/beyond-the-cloud-dev/soql-lib/tree/main/skills/soql-lib)
+<AiSkillExample />
 
 ## Install
 
