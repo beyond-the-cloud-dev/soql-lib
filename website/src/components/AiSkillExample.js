@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import Link from '@docusaurus/Link';
 import CodeBlock from '@theme/CodeBlock';
 import styles from './AiSkillExample.module.css';
 
-const COMMAND = 'npx skills add beyond-the-cloud-dev/soql-lib';
 const LINE_MS = 90;
 
 // Both versions were compiled and tested in a scratch org. Do the same when you change them.
@@ -190,21 +188,21 @@ function Panel({ panel, lines, step, ready }) {
 }
 
 export default function AiSkillExample() {
-    const [copied, setCopied] = useState(false);
-    const timer = useRef();
     const { box, step, ready, isRunning, playOrSkip } = useAgentRun();
 
-    const copy = async () => {
-        try {
-            await navigator.clipboard.writeText(COMMAND);
-        } catch {
-            return;
-        }
-        setCopied(true);
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => setCopied(false), 1600);
-        window.gtag?.('event', 'copy_skill_install', { library: 'soql-lib' });
-    };
+    // Sends a GA event when someone copies the install command from the page
+    useEffect(() => {
+        const trackInstall = event => {
+            const block = event.target.closest?.('button[aria-label^="Copy"]')?.closest('.theme-code-block');
+
+            if (/skills add beyond-the-cloud-dev/.test(block?.querySelector('pre')?.textContent)) {
+                window.gtag?.('event', 'copy_skill_install', { library: 'soql-lib' });
+            }
+        };
+
+        document.addEventListener('click', trackInstall);
+        return () => document.removeEventListener('click', trackInstall);
+    }, []);
 
     return (
         <section className={`${styles.section} my-10`} aria-labelledby="ai-skills">
@@ -216,16 +214,6 @@ export default function AiSkillExample() {
                     <p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mb-0">
                         Add the free skill, and Claude Code, Cursor, Codex or GitHub Copilot knows the library.
                     </p>
-                </div>
-
-                <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-                    <div className="flex min-w-0 max-w-full items-center gap-3 rounded-md bg-gray-100 dark:bg-gray-800 py-1 pl-4 pr-1">
-                        <code className="min-w-0 overflow-x-auto whitespace-nowrap border-0 bg-transparent p-0 text-sm">{COMMAND}</code>
-                        <button type="button" onClick={copy} aria-label="Copy the command" className="min-h-[44px] min-w-[76px] flex-none cursor-pointer rounded border-0 bg-gray-300 dark:bg-gray-700 px-4 text-sm font-semibold text-gray-900 dark:text-white">
-                            <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
-                        </button>
-                    </div>
-                    <Link to="/ai-skills#install" className="inline-flex min-h-[44px] items-center text-sm font-semibold">How to install →</Link>
                 </div>
 
                 <div ref={box} className={`mb-4 flex flex-col gap-3 rounded-2xl border border-solid border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 py-4 pl-5 pr-4 ${step === 'sending' ? styles.sending : ''}`}>
