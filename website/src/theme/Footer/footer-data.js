@@ -8,11 +8,16 @@ export const footerData = {
         address: 'Szlak 77/222, 31-153 Krakow, Poland',
         email: 'contact@beyondthecloud.dev',
         tagline: 'We make Salesforce work',
-        description: "Helping enterprise teams run Salesforce that's reliable, secure, and predictable."
+        description: 'Senior Salesforce engineers. Fast delivery, built on our own open-source frameworks.'
     },
     services: [
-        { label: 'Technical Debt Resolution', href: 'https://beyondthecloud.dev/services#tech-debt' },
-        { label: 'Agentforce Implementation', href: 'https://beyondthecloud.dev/services#agentforce' },
+        { label: 'Custom Development', href: 'https://beyondthecloud.dev/services#custom-development' },
+        { label: 'Salesforce Apps', href: 'https://beyondthecloud.dev/services#salesforce-apps' },
+        { label: 'Integrations', href: 'https://beyondthecloud.dev/services#integrations' },
+        { label: 'DevOps and Releases', href: 'https://beyondthecloud.dev/services#devops' },
+        { label: 'AI and Agentforce', href: 'https://beyondthecloud.dev/services#agentforce' },
+        { label: 'Architecture and Code Review', href: 'https://beyondthecloud.dev/services#tech-debt' },
+        { label: 'Case Studies', href: 'https://beyondthecloud.dev/case-studies' },
         { label: 'Contact Us', href: 'https://beyondthecloud.dev/contact' }
     ],
     openSource: {
