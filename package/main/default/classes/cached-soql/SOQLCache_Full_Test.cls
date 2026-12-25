@@ -1146,6 +1146,102 @@ private class SOQLCache_Full_Test {
         Assert.areEqual('Random Profile Name', profile.Name, 'The profile name should be the same as the name assigned to the profile cache.');
     }
 
+    // Info
+
+    @IsTest
+    static void infoSObjectType() {
+        // Test
+        SObjectType sObjectType = SOQLCache.of(Profile.SObjectType).info().sObjectType();
+
+        // Verify
+        Assert.areEqual(Profile.SObjectType, sObjectType, 'The SObjectType should be the one the cached query was created for.');
+    }
+
+    @IsTest
+    static void infoSObjectTypeOfString() {
+        // Test
+        SObjectType sObjectType = SOQLCache.of('Profile').info().sObjectType();
+
+        // Verify
+        Assert.areEqual(Profile.SObjectType, sObjectType, 'The SObjectType should be resolved from the object name.');
+    }
+
+    @IsTest
+    static void infoCacheStorageByDefault() {
+        // Test
+        String cacheStorage = SOQLCache.of(Profile.SObjectType).info().cacheStorage();
+
+        // Verify
+        Assert.areEqual('APEX_TRANSACTION', cacheStorage, 'A cached query should use the Apex transaction cache by default.');
+    }
+
+    @IsTest
+    static void infoCacheStorageApexTransaction() {
+        // Test
+        String cacheStorage = SOQLCache.of(Profile.SObjectType).cacheInOrgCache().cacheInApexTransaction().info().cacheStorage();
+
+        // Verify
+        Assert.areEqual('APEX_TRANSACTION', cacheStorage, 'The cache storage should be the one set last, with cacheInApexTransaction().');
+    }
+
+    @IsTest
+    static void infoCacheStorageOrgCache() {
+        // Test
+        String cacheStorage = SOQLCache.of(Profile.SObjectType).cacheInOrgCache().info().cacheStorage();
+
+        // Verify
+        Assert.areEqual('ORG_CACHE', cacheStorage, 'The cache storage should be the one set with cacheInOrgCache().');
+    }
+
+    @IsTest
+    static void infoCacheStorageSessionCache() {
+        // Test
+        String cacheStorage = SOQLCache.of(Profile.SObjectType).cacheInSessionCache().info().cacheStorage();
+
+        // Verify
+        Assert.areEqual('SESSION_CACHE', cacheStorage, 'The cache storage should be the one set with cacheInSessionCache().');
+    }
+
+    @IsTest
+    static void infoMaxHoursWithoutRefreshByDefault() {
+        // Test
+        Integer maxHoursWithoutRefresh = SOQLCache.of(Profile.SObjectType).info().maxHoursWithoutRefresh();
+
+        // Verify
+        Assert.areEqual(48, maxHoursWithoutRefresh, 'A cached record should be refreshed after 48 hours by default.');
+    }
+
+    @IsTest
+    static void infoMaxHoursWithoutRefresh() {
+        // Test
+        Integer maxHoursWithoutRefresh = SOQLCache.of(Profile.SObjectType).maxHoursWithoutRefresh(12).info().maxHoursWithoutRefresh();
+
+        // Verify
+        Assert.areEqual(12, maxHoursWithoutRefresh, 'The hours should be the ones set with maxHoursWithoutRefresh().');
+    }
+
+    @IsTest
+    static void infoDefaultFieldsNotSet() {
+        // Test
+        Set<String> defaultFields = SOQLCache.of(Profile.SObjectType).info().defaultFields();
+
+        // Verify
+        Assert.areEqual(new Set<String>{ 'Id' }, defaultFields, 'A cached query should select Id when no field is set.');
+    }
+
+    @IsTest
+    static void infoDefaultFields() {
+        // Test
+        Set<String> defaultFields = SOQLCache.of(Profile.SObjectType).with(Profile.Name, Profile.UserType).with('UserLicense', UserLicense.Name).info().defaultFields();
+
+        // Verify
+        Assert.areEqual(
+            new Set<String>{ 'Id', 'Name', 'UserType', 'UserLicense.Name' },
+            defaultFields,
+            'The fields should be the ones the cached query selects, with Id among them.'
+        );
+    }
+
     static User minimumAccessUser() {
         return new User(
             Alias = 'newUser',

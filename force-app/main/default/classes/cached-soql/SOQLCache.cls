@@ -76,6 +76,17 @@ public virtual inherited sharing class SOQLCache implements Cacheable {
         Boolean doExist();
         SObject toObject();
         Object toValueOf(SObjectField fieldToExtract);
+
+        // for internal use
+        QueryInfo info();
+    }
+
+    @NamespaceAccessible
+    public interface QueryInfo {
+        SObjectType sObjectType();
+        String cacheStorage();
+        Integer maxHoursWithoutRefresh();
+        Set<String> defaultFields();
     }
 
     @NamespaceAccessible
@@ -317,6 +328,11 @@ public virtual inherited sharing class SOQLCache implements Cacheable {
     }
 
     @NamespaceAccessible
+    public QueryInfo info() {
+        return new SoqlCacheQueryInfo(this.currentQuery, this.cache);
+    }
+
+    @NamespaceAccessible
     public Id toId() {
         this.with('Id');
         return this.toObject()?.Id;
@@ -366,6 +382,7 @@ public virtual inherited sharing class SOQLCache implements Cacheable {
 
     private class CacheStorageProxy {
         private CacheManager.Cacheable storage = CacheManager.ApexTransaction;
+        private String name = 'APEX_TRANSACTION';
         private String cacheKey;
 
         public List<CacheItem> cachedItems {
@@ -392,17 +409,24 @@ public virtual inherited sharing class SOQLCache implements Cacheable {
 
         public CacheStorageProxy apexTransaction() {
             this.storage = CacheManager.ApexTransaction;
+            this.name = 'APEX_TRANSACTION';
             return this;
         }
 
         public CacheStorageProxy orgCache() {
             this.storage = CacheManager.SOQLOrgCache;
+            this.name = 'ORG_CACHE';
             return this;
         }
 
         public CacheStorageProxy sessionCache() {
             this.storage = CacheManager.SOQLSessionCache;
+            this.name = 'SESSION_CACHE';
             return this;
+        }
+
+        public String name() {
+            return this.name;
         }
 
         public void putInitialRecordsToCache(List<SObject> records) {
@@ -738,6 +762,10 @@ public virtual inherited sharing class SOQLCache implements Cacheable {
             this.maxRecordAgeInHours = hours;
         }
 
+        public Integer maxRecordAgeInHours() {
+            return this.maxRecordAgeInHours;
+        }
+
         public Boolean areRecordsRecentEnough(List<CacheItem> cachedItems) {
             for (CacheItem cachedItem : cachedItems) {
                 if (!isRecentEnough(cachedItem)) {
@@ -763,6 +791,32 @@ public virtual inherited sharing class SOQLCache implements Cacheable {
 
         public List<SObject> getMockedResult() {
             return mockedRecords;
+        }
+    }
+
+    private class SoqlCacheQueryInfo implements QueryInfo {
+        private SOQL.Queryable currentQuery;
+        private Cache cache;
+
+        public SoqlCacheQueryInfo(SOQL.Queryable currentQuery, Cache cache) {
+            this.currentQuery = currentQuery;
+            this.cache = cache;
+        }
+
+        public SObjectType sObjectType() {
+            return this.currentQuery.info().sObjectType();
+        }
+
+        public String cacheStorage() {
+            return this.cache.storage.name();
+        }
+
+        public Integer maxHoursWithoutRefresh() {
+            return this.cache.expiration.maxRecordAgeInHours();
+        }
+
+        public Set<String> defaultFields() {
+            return this.currentQuery.info().defaultFields();
         }
     }
 
