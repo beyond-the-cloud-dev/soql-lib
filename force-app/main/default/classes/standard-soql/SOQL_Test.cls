@@ -5242,4 +5242,106 @@ private class SOQL_Test {
         // Test
         SOQL.of(Account.SObjectType).count().preview().toInteger();
     }
+
+    // Info
+
+    @IsTest
+    static void infoSObjectType() {
+        // Test
+        SObjectType sObjectType = SOQL.of(Account.SObjectType).with(SOQL.SubQuery.of('Contacts')).info().sObjectType();
+
+        // Verify
+        Assert.areEqual(Account.SObjectType, sObjectType, 'The SObjectType should be the one of the main FROM, not of the subquery.');
+    }
+
+    @IsTest
+    static void infoSObjectTypeOfString() {
+        // Test
+        SObjectType sObjectType = SOQL.of('Account').info().sObjectType();
+
+        // Verify
+        Assert.areEqual(Account.SObjectType, sObjectType, 'The SObjectType should be resolved from the object name.');
+    }
+
+    @IsTest
+    static void infoSObjectTypeOfObjectNamedLikeSystemClass() {
+        // Test
+        SObjectType sObjectType = SOQL.of('Location').info().sObjectType();
+
+        // Verify
+        Assert.areEqual(Schema.Location.SObjectType, sObjectType, 'The SObjectType should be resolved from Schema, not from the System.Location class.');
+    }
+
+    @IsTest
+    static void infoAccessLevelByDefault() {
+        // Test
+        AccessLevel queryAccessLevel = SOQL.of(Account.SObjectType).info().accessLevel();
+
+        // Verify
+        Assert.areEqual(AccessLevel.USER_MODE, queryAccessLevel, 'A query should run in user mode by default.');
+    }
+
+    @IsTest
+    static void infoAccessLevelSystemMode() {
+        // Test
+        AccessLevel queryAccessLevel = SOQL.of(Account.SObjectType).systemMode().info().accessLevel();
+
+        // Verify
+        Assert.areEqual(AccessLevel.SYSTEM_MODE, queryAccessLevel, 'The access level should be the one set with systemMode().');
+    }
+
+    @IsTest
+    static void infoSharingModeByDefault() {
+        // Test
+        String sharingMode = SOQL.of(Account.SObjectType).info().sharingMode();
+
+        // Verify
+        Assert.areEqual('INHERITED_SHARING', sharingMode, 'A query should inherit sharing by default.');
+    }
+
+    @IsTest
+    static void infoSharingModeWithSharing() {
+        // Test
+        String sharingMode = SOQL.of(Account.SObjectType).withSharing().info().sharingMode();
+
+        // Verify
+        Assert.areEqual('WITH_SHARING', sharingMode, 'The sharing mode should be the one set with withSharing().');
+    }
+
+    @IsTest
+    static void infoSharingModeWithoutSharing() {
+        // Test
+        String sharingMode = SOQL.of(Account.SObjectType).systemMode().withoutSharing().info().sharingMode();
+
+        // Verify
+        Assert.areEqual('WITHOUT_SHARING', sharingMode, 'The sharing mode should be the one set with withoutSharing().');
+    }
+
+    @IsTest
+    static void infoDefaultFieldsNotSet() {
+        // Test
+        Set<String> defaultFields = SOQL.of(Account.SObjectType).info().defaultFields();
+
+        // Verify
+        Assert.areEqual(new Set<String>{ 'Id' }, defaultFields, 'A query should select Id when no field is set.');
+    }
+
+    @IsTest
+    static void infoDefaultFields() {
+        // Test
+        Set<String> defaultFields = SOQL.of(Account.SObjectType)
+            .with(Account.Name, Account.Industry)
+            .with('Owner', User.Name)
+            .toLabel(Account.Type)
+            .with(SOQL.SubQuery.of('Contacts').with(Contact.Name))
+            .info()
+            .defaultFields();
+
+        // Verify
+        Assert.areEqual(
+            new Set<String>{ 'Name', 'Industry', 'Owner.Name', 'toLabel(Type)' },
+            defaultFields,
+            'The fields should be the ones of the main SELECT, without the subquery.'
+        );
+    }
 }

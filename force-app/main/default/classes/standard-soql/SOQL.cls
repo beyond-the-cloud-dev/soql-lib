@@ -208,6 +208,7 @@ public virtual inherited sharing class SOQL implements Queryable {
 
         // for internal use
         Map<String, Object> binding();
+        QueryInfo info();
     }
 
     @NamespaceAccessible
@@ -480,6 +481,18 @@ public virtual inherited sharing class SOQL implements Queryable {
         String getQuery();
         Map<String, Object> getBinding();
         AccessLevel getAccessLevel();
+    }
+
+    @NamespaceAccessible
+    public interface QueryInfo {
+        SObjectType sObjectType();
+        AccessLevel accessLevel();
+        String sharingMode();
+        Set<String> defaultFields();
+    }
+
+    @NamespaceAccessible
+    public interface Connector {
     }
 
     @NamespaceAccessible
@@ -1242,6 +1255,11 @@ public virtual inherited sharing class SOQL implements Queryable {
     }
 
     @NamespaceAccessible
+    public QueryInfo info() {
+        return new SoqlQueryInfo(this.builder, this.executor);
+    }
+
+    @NamespaceAccessible
     public Id toId() {
         this.builder.fields.clearAllFields(); // other fields not needed
         return this.toObject()?.Id;
@@ -1512,6 +1530,12 @@ public virtual inherited sharing class SOQL implements Queryable {
             }
         }
 
+        public SoqlFrom soqlFrom {
+            get {
+                return (SoqlFrom) this.clauses[2];
+            }
+        }
+
         public SoqlSubQueries subQueries {
             get {
                 return (SoqlSubQueries) getQueryClause(1, SoqlSubQueries.class);
@@ -1666,6 +1690,18 @@ public virtual inherited sharing class SOQL implements Queryable {
             this.aggregateFields.clear();
             this.functionsFields.clear();
             this.typeOfFields.clear();
+        }
+
+        public Set<String> selectFields() {
+            Set<String> selectFields = new Set<String>();
+
+            selectFields.addAll(this.plainFields.get());
+            selectFields.addAll(this.relationshipFields.get());
+            selectFields.addAll(this.functionsFields.get());
+            selectFields.addAll(this.aggregateFields.get());
+            selectFields.addAll(this.typeOfFields.get());
+
+            return selectFields.isEmpty() ? new Set<String>{ 'Id' } : selectFields;
         }
 
         public void addCountWhenNotPresented() {
@@ -2215,6 +2251,11 @@ public virtual inherited sharing class SOQL implements Queryable {
 
         public SoqlFrom(String objectType) {
             this.objectApiName = objectType;
+        }
+
+        public SObjectType getSObjectType() {
+            // Without the Schema prefix Type.forName resolves Location and Address to the System classes.
+            return ((SObject) Type.forName('Schema.' + this.objectApiName).newInstance()).getSObjectType();
         }
 
         public override String toString() {
@@ -3531,9 +3572,35 @@ public virtual inherited sharing class SOQL implements Queryable {
         }
     }
 
+    private class SoqlQueryInfo implements QueryInfo {
+        private Builder builder;
+        private Executor executor;
+
+        public SoqlQueryInfo(Builder builder, Executor executor) {
+            this.builder = builder;
+            this.executor = executor;
+        }
+
+        public SObjectType sObjectType() {
+            return this.builder.soqlFrom.getSObjectType();
+        }
+
+        public AccessLevel accessLevel() {
+            return this.executor.accessMode;
+        }
+
+        public String sharingMode() {
+            return this.executor.sharingExecutor.sharingMode();
+        }
+
+        public Set<String> defaultFields() {
+            return this.builder.fields.selectFields();
+        }
+    }
+
     private inherited sharing class Executor {
-        private DatabaseQuery sharingExecutor;
-        private AccessLevel accessMode;
+        public DatabaseQuery sharingExecutor;
+        public AccessLevel accessMode;
         private AccessType accessType;
         private Builder builder;
         private List<SoqlMock> mocks = new List<SoqlMock>();
@@ -3766,6 +3833,7 @@ public virtual inherited sharing class SOQL implements Queryable {
         Database.QueryLocator toQueryLocator(String query, Map<String, Object> binding, AccessLevel accessLevel);
         Database.Cursor toCursor(String query, Map<String, Object> binding, AccessLevel accessLevel);
         Database.PaginationCursor toPaginationCursor(String query, Map<String, Object> binding, AccessLevel accessLevel);
+        String sharingMode();
     }
 
     private inherited sharing class InheritedSharing implements DatabaseQuery {
@@ -3787,6 +3855,10 @@ public virtual inherited sharing class SOQL implements Queryable {
 
         public Database.PaginationCursor toPaginationCursor(String query, Map<String, Object> binding, AccessLevel accessLevel) {
             return Database.getPaginationCursorWithBinds(query, binding, accessLevel);
+        }
+
+        public String sharingMode() {
+            return 'INHERITED_SHARING';
         }
     }
 
@@ -3810,6 +3882,10 @@ public virtual inherited sharing class SOQL implements Queryable {
         public Database.PaginationCursor toPaginationCursor(String query, Map<String, Object> binding, AccessLevel accessLevel) {
             return Database.getPaginationCursorWithBinds(query, binding, accessLevel);
         }
+
+        public String sharingMode() {
+            return 'WITHOUT_SHARING';
+        }
     }
 
     private with sharing class WithSharing implements DatabaseQuery {
@@ -3831,6 +3907,10 @@ public virtual inherited sharing class SOQL implements Queryable {
 
         public Database.PaginationCursor toPaginationCursor(String query, Map<String, Object> binding, AccessLevel accessLevel) {
             return Database.getPaginationCursorWithBinds(query, binding, accessLevel);
+        }
+
+        public String sharingMode() {
+            return 'WITH_SHARING';
         }
     }
 
