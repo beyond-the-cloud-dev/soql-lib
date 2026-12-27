@@ -135,7 +135,13 @@ public with sharing class CacheManager {
 
             if (this.isAvailable()) {
                 this.platformCachePartition.put(key, value);
-                return;
+
+                if (this.platformCachePartition.contains(key)) {
+                    return;
+                }
+
+                // A partition without allocated capacity drops values without an error
+                this.platformCachePartition = null;
             }
 
             this.fallback.put(key, value);
@@ -153,13 +159,7 @@ public with sharing class CacheManager {
 
         public override Cache.Partition getPartition(String partitionName) {
             try {
-                Cache.OrgPartition partition = Cache.Org.getPartition(partitionName);
-
-                if (partition.getCapacity() == 0) {
-                    return null;
-                }
-
-                return partition;
+                return Cache.Org.getPartition(partitionName);
             } catch (Cache.Org.OrgCacheException e) {
                 return null;
             }
@@ -173,13 +173,10 @@ public with sharing class CacheManager {
 
         public override Cache.Partition getPartition(String partitionName) {
             try {
-                if (!Cache.Session.isAvailable()) {
-                    return null;
-                }
-
                 Cache.SessionPartition partition = Cache.Session.getPartition(partitionName);
 
-                if (partition.getCapacity() == 0) {
+                // Cache.Session.isAvailable() throws when the org has no default partition
+                if (!partition.isAvailable()) {
                     return null;
                 }
 

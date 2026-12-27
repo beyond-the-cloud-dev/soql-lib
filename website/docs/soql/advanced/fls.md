@@ -103,3 +103,9 @@ public without sharing class ExampleController {
     }
 }
 ```
+
+:::warning
+
+`Security.stripInaccessible()` doesn't support `AggregateResult` records. A query with `stripInaccessible()`, such as one from the selector above, throws a `QueryException` when you call `toIdsOf()`, `toValuesOf()`, `toAggregated()` or `toAggregatedProxy()`.
+
+:::

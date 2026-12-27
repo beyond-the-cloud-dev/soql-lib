@@ -138,6 +138,15 @@ private class CacheManagerTest {
     }
 
     @IsTest
+    static void orgCacheStoresValueInPlatformCache() {
+        // Test
+        CacheManager.SOQLOrgCache.put('TestKey', 'Test Value');
+
+        // Verify
+        Assert.areEqual(orgPartitionCanStoreValues(), orgPartitionContains('TestKey'), 'The value should be stored in the SOQL partition when the partition has capacity.');
+    }
+
+    @IsTest
     static void orgCacheInvalidKey() {
         IllegalArgumentException keyException = null;
 
@@ -224,5 +233,23 @@ private class CacheManagerTest {
 
         // Verify
         Assert.isNotNull(keyException, 'Exception should be thrown for not alphanumeric key.');
+    }
+
+    private static Boolean orgPartitionCanStoreValues() {
+        try {
+            Cache.OrgPartition partition = Cache.Org.getPartition('SOQL');
+            partition.put('CapacityCheck', true);
+            return partition.contains('CapacityCheck');
+        } catch (Cache.Org.OrgCacheException e) {
+            return false;
+        }
+    }
+
+    private static Boolean orgPartitionContains(String key) {
+        try {
+            return Cache.Org.getPartition('SOQL').contains(key);
+        } catch (Cache.Org.OrgCacheException e) {
+            return false;
+        }
     }
 }
